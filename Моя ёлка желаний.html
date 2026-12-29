@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Моя ёлка желаний</title>
+<meta name="claude:search" content="Новогодний вишлист: поиск игрушек, духов и одежды разных стилей, корзина в виде подарков и ёлка, которую украшают шариками. Свою ёлку с подарками можно отправить друзьям.">
+<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#10254a;--card:#fffaf0;--ink:#182038;--snow:#fff;--red:#c8243c;--gold:#f3c14b;--green:#17714a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--snow);font:16px/1.4 Nunito,system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:16px}
+h1,h2{font-family:Lobster,cursive;font-weight:400;margin:24px 0 10px;text-align:center}
+h1{font-size:2.6rem;color:var(--gold)}h2{font-size:1.8rem}
+.lights{display:flex;justify-content:space-between}.lights i{width:11px;height:16px;border-radius:50%;background:var(--red)}.lights i:nth-child(3n+2){background:var(--gold)}.lights i:nth-child(3n){background:#46c98b}
+input,button,.btn{font:inherit;border:0;border-radius:10px;padding:10px 14px}
+input{width:100%;background:var(--card);color:var(--ink)}
+button,.btn{background:var(--red);color:#fff;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold)}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.chip{background:transparent;border:1px solid var(--gold)}.chip.on{background:var(--gold);color:var(--ink)}
+ul{list-style:none;padding:0;margin:0}
+li{display:flex;gap:10px;align-items:center;background:var(--card);color:var(--ink);padding:10px;margin:6px 0;border-radius:10px}
+li span{flex:1;min-width:0;overflow-wrap:anywhere}li small{display:block;opacity:.7}li a{display:block;color:#a3152c;font-weight:700;padding:4px 0}li button.in{background:var(--green)}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}#list li{flex-direction:column;margin:0;text-align:center}#list li b{display:grid;place-items:center;width:100%;height:110px;border-radius:8px;font-size:4rem;background:#ffd9df}#list li:nth-child(3n+2) b{background:#d5efdf}#list li:nth-child(3n) b{background:#dbe8ff}#list li button{width:100%}
+canvas{width:100%;max-width:480px;display:block;margin:auto;border-radius:14px;touch-action:manipulation}
+.dot{width:36px;height:36px;padding:0;border-radius:50%;border:2px solid transparent}.dot.on{border-color:#fff;transform:scale(1.2)}
+p{text-align:center}[hidden]{display:none!important}
+body{background:linear-gradient(#071230,#163463) fixed}
+.snow{position:fixed;top:-20px;pointer-events:none;color:#fff;opacity:.7;z-index:5;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(40px,105vh) rotate(360deg)}}
+.lights i{box-shadow:0 0 12px 3px currentColor;background:currentColor!important;color:#ff5a6e;animation:blink 1.4s infinite alternate}.lights i:nth-child(3n+2){color:#ffd86b;animation-delay:.4s}.lights i:nth-child(3n){color:#59e3a0;animation-delay:.8s}
+@keyframes blink{to{opacity:.35}}
+h1{text-shadow:0 0 18px #f3c14b88}#timer{font-size:1.2rem;font-weight:700;border:2px dashed var(--gold);border-radius:14px;padding:10px}
+canvas{box-shadow:0 0 30px #f3c14b55}
+@media(prefers-reduced-motion:reduce){.snow{display:none}.lights i{animation:none}}
+</style></head><body>
+<main>
+<div class="lights" id="lights"></div>
+<h1 id="title">Моя ёлка желаний</h1>
+<p id="timer"></p>
+<p id="friend" hidden>Это ёлка желаний вашего друга. <button id="own">Собрать свою</button></p>
+<section id="shop">
+<input id="q" type="search" placeholder="Что ты хочешь? Например: Bearbrick, Dior, худи" aria-label="Поиск подарка">
+<div class="row" id="cats"></div>
+<ul id="list"></ul>
+<div class="row"><button id="more" class="chip">Показать ещё</button></div>
+<h2>Корзина подарков <span id="count"></span></h2>
+<ul id="cart"></ul>
+</section>
+<h2>Ёлка с подарками</h2>
+<canvas id="tree" width="720" height="900" aria-label="Ёлка с шариками и подарками"></canvas>
+<p id="go"></p>
+<ul id="gifts"></ul>
+<div id="decor">
+<p>Выбери цвет и нажимай на ёлку, чтобы повесить шарик</p>
+<div class="row" id="colors"></div>
+<div class="row"><button id="auto">Украсить всю</button><button id="undo" class="chip">Убрать шарик</button></div>
+<h2>Отправить друзьям</h2>
+<div class="row"><a class="btn" id="tg" target="_blank" rel="noopener">Telegram</a><a class="btn" id="wa" target="_blank" rel="noopener">WhatsApp</a><button id="copy">Скопировать ссылку</button><button id="png" hidden>Картинка для TikTok</button></div>
+<input id="link" readonly aria-label="Ссылка на ёлку">
+<p id="msg" role="status"></p>
+</div>
+</main>
+<script>
+const BASE="https://claude.ai/artifact/TNwBMKEJdTS2tFspLiXz9D";
+const CATS=["Всё","Игрушки","Духи","Одежда"];
+const DATA=[
+["Игрушки","🧸","Коллекционные","Bearbrick 100%|Bearbrick 400%|Bearbrick 1000%|KAWS Companion|Pop Mart Labubu|Pop Mart Molly|Pop Mart Skullpanda|Pop Mart Dimoo|Sonny Angel|Smiski|Funko Pop|Jellycat зайка Bashful|Steiff мишка Тедди|Squishmallows"],
+["Игрушки","🧱","Конструкторы и игры","LEGO Technic|LEGO Star Wars|LEGO Botanicals|Playmobil|Hot Wheels трек|Barbie|Monster High|Nerf бластер|Tamagotchi|Кубик Рубика|Монополия|Nintendo Switch 2|PlayStation 5"],
+["Духи","🌸","Женские и цветочные","Chanel N°5|Chanel Chance|Dior J’adore|Miss Dior|YSL Libre|Lancôme La Vie Est Belle|Gucci Bloom|Versace Bright Crystal|Marc Jacobs Daisy|Carolina Herrera Good Girl|Prada Paradoxe|Ariana Grande Cloud"],
+["Духи","💧","Мужские и свежие","Dior Sauvage|Bleu de Chanel|Creed Aventus|Versace Eros|Paco Rabanne 1 Million|Armani Acqua di Giò|YSL Y|Jean Paul Gaultier Le Male"],
+["Духи","✨","Нишевые и унисекс","Baccarat Rouge 540|Tom Ford Tobacco Vanille|Le Labo Santal 33|Byredo Gypsy Water|Jo Malone Wood Sage & Sea Salt|Kilian Angels’ Share|Montale Intense Cafe|Ex Nihilo Fleur Narcotique"],
+["Одежда","🧢","Стритвир","Худи Supreme Box Logo|Футболка Stüssy|Свитшот Essentials|Кроссовки Nike Dunk|Air Jordan 1|Пуховик The North Face|Штаны Carhartt WIP"],
+["Одежда","👔","Классика и old money","Пальто Max Mara 101801|Поло Ralph Lauren|Тренч Burberry Kensington|Кашемировый свитер Loro Piana|Лоферы Gucci Horsebit 1953|Костюм Hugo Boss"],
+["Одежда","👟","Спорт","Костюм Adidas|Кроссовки New Balance 530|Леггинсы Lululemon|Термобельё Uniqlo|Шорты Puma|Asics Gel-Kayano"],
+["Одежда","🎀","Y2K и романтика","Велюровый костюм Juicy Couture|UGG Classic Mini|Джинсы Diesel|Сумка Coach Tabby|Юбка Miu Miu|Платье с бантами"],
+["Одежда","🖤","Гранж, готика, techwear","Ботинки Dr. Martens 1460|Кожаная куртка AllSaints|Футболка рок-группы|Корсет|Кеды Converse|Куртка Arc’teryx|Ботинки Rick Owens"],
+["Одежда","🌿","Бохо, минимализм, casual","Платье в стиле бохо|Замшевая куртка|Джинсы Levi’s 501|Базовая рубашка COS|Свитер Massimo Dutti|Сумка Uniqlo|Пижама новогодняя"],
+["Игрушки","🧸","Ещё игрушки","Hirono фигурка|Crybaby фигурка|Furby|Transformers Optimus Prime|L.O.L. Surprise|Pokémon плюшевый Пикачу|Радиоуправляемая машина|Дрон DJI Neo|Пазл Ravensburger|Плюшевая капибара"],
+["Духи","✨","Ещё ароматы","Burberry Her|Givenchy L’Interdit|Valentino Donna Born in Roma|Hermès Terre d’Hermès|Dolce & Gabbana Light Blue|Initio Side Effect|Mancera Red Tobacco|Zarkoperfume Molécule 234.38"],
+["Одежда","🧥","Ещё вещи и аксессуары","Кроссовки Adidas Samba|Пуховик Moncler|Кепка New Era|Шапка с помпоном|Шарф Acne Studios|Варежки|Носки с оленями|Рюкзак Fjällräven Kånken|Часы Casio|Очки Ray-Ban"]];
+const PICS=[["lego|playmobil","🧱"],["hot wheels|машина","🏎️"],["barbie|monster high|l\\.o\\.l","🪆"],["nerf","🔫"],["tamagotchi","🥚"],["кубик|пазл","🧩"],["монопол","🎲"],["nintendo|playstation","🎮"],["зайка","🐰"],["капибара","🦫"],["пикачу","⚡"],["transformers|furby","🤖"],["дрон","🚁"],["labubu|molly|skullpanda|dimoo|angel|smiski|hirono|crybaby|funko|kaws","🧍"],["кроссовки|jordan|dunk|asics|converse|кеды|samba","👟"],["ботинки|ugg","🥾"],["лоферы","👞"],["сумка","👜"],["рюкзак","🎒"],["джинсы|штаны|леггинсы","👖"],["шорты","🩳"],["платье|юбка","👗"],["футболка|поло|рубашка|корсет","👕"],["кепка","🧢"],["шапка","🎩"],["шарф","🧣"],["варежки","🧤"],["носки","🧦"],["часы","⌚"],["очки","🕶️"],["пижама","🌙"],["худи|свит|куртка|пальто|тренч|пуховик|костюм|термо","🧥"]];
+const pic=(n,c)=>c=="Духи"?"🧴":(PICS.find(p=>new RegExp(p[0],"i").test(n))||[0,"🧸"])[1];
+const ITEMS=DATA.flatMap(([c,e,g,s])=>s.split("|").map(n=>({c,g,n,e:pic(n,c)})));
+const COL=["#e0314b","#f3c14b","#3fa7f5","#c56cf0","#ffffff","#ff8a3d"];
+const $=id=>document.getElementById(id),el=(t,x)=>{const n=document.createElement(t);if(x!=null)n.textContent=x;return n};
+let cart=[],balls=[],color=0,cat="Всё",limit=12,friend=false;
+const hex=s=>[...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,"0")).join("");
+const unhex=h=>new TextDecoder().decode(new Uint8Array((h.match(/../g)||[]).map(x=>parseInt(x,16))));
+function encode(){return"t-"+[...cart.map(i=>i.id!=null?"i"+i.id:"x"+hex(i.n)),...balls.map(b=>"b"+b.join("z"))].join("-")}
+function decode(h){cart=[];balls=[];h.slice(2).split("-").forEach(p=>{const v=p.slice(1);
+if(p[0]=="i"&&ITEMS[v])cart.push({...ITEMS[v],id:+v});
+if(p[0]=="x")cart.push({n:unhex(v),e:"🎁",g:"Своё желание"});
+if(p[0]=="b"){const b=v.split("z").map(Number);if(b.length==3&&COL[b[2]])balls.push(b)}})}
+function save(){if(!friend)try{localStorage.setItem("tree",encode())}catch(e){}}
+function row(i,label,fn,cls){const li=el("li"),s=el("span",i.n);li.append(el("b",i.e),s);s.append(el("small",i.g));const a=el("a","Смотреть фото");a.href="https://www.google.com/search?tbm=isch&q="+encodeURIComponent(i.n);a.target="_blank";a.rel="noopener";s.append(a);const w=el("a","Где купить");w.href=shopUrl(i.n);w.target="_blank";w.rel="noopener";s.append(w);if(label){const b=el("button",label);b.className=cls||"";b.onclick=fn;li.append(b)}return li}
+function toggle(i){const k=cart.findIndex(c=>c.n==i.n);k<0?cart.push(i):cart.splice(k,1);update()}
+function shop(){const q=$("q").value.trim(),l=q.toLowerCase();
+const f=ITEMS.map((i,id)=>({...i,id})).filter(i=>(cat=="Всё"||i.c==cat)&&(i.n+" "+i.g+" "+i.c).toLowerCase().includes(l));
+const has=n=>cart.some(c=>c.n==n);
+$("list").replaceChildren(...f.slice(0,limit).map(i=>row(i,has(i.n)?"В корзине":"Подарить",()=>toggle(i),has(i.n)?"in":"")));
+if(q&&!ITEMS.some(i=>i.n.toLowerCase()==l)){const n=q.slice(0,50);$("list").append(row({n,e:"🎁",g:"Своё желание"},has(n)?"В корзине":"Добавить своё",()=>toggle({n,e:"🎁",g:"Своё желание"})))}
+$("more").hidden=f.length<=limit}
+let bg,hits=[];
+const shopUrl=n=>"https://www.google.com/search?q="+encodeURIComponent(n+" официальный сайт купить");
+const rnd=s=>()=>(s=s*16807%2147483647)/2147483647;
+const circle=(x,a,b,r,f)=>{x.fillStyle=f;x.beginPath();x.arc(a,b,r,0,7);x.fill()};
+const grad=(x,a,b,r,c)=>{const g=x.createRadialGradient(a-r*.35,b-r*.35,r*.05,a,b,r);g.addColorStop(0,"#fff");g.addColorStop(.3,c);g.addColorStop(.8,c);g.addColorStop(1,"#3a1420");return g};
+const glow=(x,a,b,r,c)=>{x.save();x.shadowColor=c;x.shadowBlur=r*3;circle(x,a,b,r,c);x.restore()};
+function scene(){const c=document.createElement("canvas");c.width=720;c.height=900;const x=c.getContext("2d"),R=rnd(7);
+let g=x.createLinearGradient(0,0,0,900);g.addColorStop(0,"#050d24");g.addColorStop(1,"#24477a");x.fillStyle=g;x.fillRect(0,0,720,900);
+for(let i=0;i<160;i++)circle(x,R()*720,R()*700,R()*2.2,"rgba(255,255,255,"+(.3+R()*.6)+")");
+glow(x,620,100,34,"#fdf3c8");
+g=x.createLinearGradient(0,740,0,900);g.addColorStop(0,"#fff");g.addColorStop(1,"#a9c3e6");x.fillStyle=g;x.beginPath();x.ellipse(360,900,540,160,0,0,7);x.fill();
+g=x.createLinearGradient(325,0,395,0);g.addColorStop(0,"#3d2414");g.addColorStop(.5,"#8a5a34");g.addColorStop(1,"#3d2414");x.fillStyle=g;x.fillRect(328,640,64,125);
+x.lineCap="round";const G=["#0b3b27","#10512f","#1a6b3c","#2a8a4c","#4ba566"];
+for(let i=0;i<9000;i++){const y=105+590*Math.pow((i+R()*300)/9300,.8),w=(y-75)*.45*(.7+.3*((y-105)%118)/118),u=R()*2-1,a=360+u*w,d=u<0?-1:1;
+x.strokeStyle=G[Math.min(4,Math.floor(R()*3+Math.abs(u)*2))];x.lineWidth=1.5+R()*2;x.beginPath();x.moveTo(a,y);x.lineTo(a+d*(6+R()*16)*(.3+Math.abs(u)),y+4+R()*14);x.stroke();
+if(Math.abs(u)>.86&&R()<.18)circle(x,a+d*9,y+8,1.5+R()*2.5,"#eaf4ff")}
+for(let k=0;k<5;k++){const y=215+k*105,w=(y-75)*.36;x.strokeStyle="#d9b45a";x.lineWidth=2;x.beginPath();x.moveTo(360-w,y-15);x.quadraticCurveTo(360,y+65,360+w,y-15);x.stroke();
+for(let i=0;i<=10+k*2;i++){const t=i/(10+k*2);glow(x,360-w+2*w*t,y-15+160*t*(1-t),4.5,["#ffd86b","#ff6b6b","#7fd4ff","#a6ff9e"][(i+k)%4])}}
+x.save();x.shadowColor="#ffd45a";x.shadowBlur=45;x.fillStyle="#ffd45a";x.beginPath();for(let i=0;i<10;i++){const r=i%2?22:52,a=i*Math.PI/5-Math.PI/2;x.lineTo(360+r*Math.cos(a),92+r*Math.sin(a))}x.fill();x.restore();
+return c}
+function draw(){const x=$("tree").getContext("2d");x.drawImage(bg||(bg=scene()),0,0);x.textAlign="center";x.textBaseline="middle";
+balls.forEach(([a,b,k])=>{x.save();x.shadowColor="#0009";x.shadowBlur=10;x.shadowOffsetY=6;circle(x,a,b,19,grad(x,a,b,19,COL[k]));x.restore();
+x.fillStyle="#e8c56a";x.fillRect(a-6,b-25,12,8);x.strokeStyle="#e8c56a";x.lineWidth=2;x.beginPath();x.arc(a,b-28,4,0,7);x.stroke();circle(x,a-7,b-7,4,"#ffffffcc")});
+hits=[];cart.forEach((g,i)=>{const n=cart.length,r=Math.floor(i/7),m=Math.min(7,n-r*7),s=[86,74,80][i%3],a=360+(i%7-(m-1)/2)*94-s/2,b=845-s-r*66,col=["#c8243c","#1f7a52","#2f5fb3","#d99a1e"][i%4],rib=i%4==3?"#c8243c":"#f6d67a";
+hits.push([a,b,s,g.n]);
+x.fillStyle="#0004";x.beginPath();x.ellipse(a+s/2,b+s,s*.65,11,0,0,7);x.fill();
+x.fillStyle=col;x.fillRect(a,b,s,s);let l=x.createLinearGradient(a,0,a+s,0);l.addColorStop(0,"#fff4");l.addColorStop(1,"#0006");x.fillStyle=l;x.fillRect(a,b,s,s);
+x.fillStyle=col;x.fillRect(a-4,b,s+8,18);x.fillStyle=rib;x.fillRect(a+s/2-7,b,14,s);x.fillRect(a-4,b+5,s+8,8);
+x.strokeStyle=rib;x.lineWidth=7;[-1,1].forEach(d=>{x.beginPath();x.ellipse(a+s/2+d*14,b-9,14,9,d*.45,0,7);x.stroke()});circle(x,a+s/2,b-3,8,rib);
+circle(x,a+s/2,b+s*.6,21,"#fffaf0");x.font="28px serif";x.fillStyle="#000";x.fillText(g.e,a+s/2,b+s*.62)});
+x.font="48px Lobster,cursive";x.fillStyle="#c8243c";x.fillText("С Новым годом!",360,876)}
+const url=()=>BASE?BASE+"#"+encode():"";
+function update(){save();shop();draw();
+$("count").textContent=cart.length?"("+cart.length+")":"";
+$("cart").replaceChildren(...cart.map(i=>row(i,"Убрать",()=>toggle(i))));
+if(!cart.length)$("cart").append(el("li","Пока пусто. Выбери первый подарок выше."));
+$("gifts").replaceChildren(...(friend?cart.map(i=>row(i)):[]));
+const u=url(),t="Смотри мою новогоднюю ёлку с подарками! 🎄";
+$("link").value=u;
+$("tg").href="https://t.me/share/url?url="+encodeURIComponent(u)+"&text="+encodeURIComponent(t);
+$("wa").href="https://wa.me/?text="+encodeURIComponent(t+" "+u)}
+function load(){const h=location.hash.slice(1);friend=h.startsWith("t-");let s=h;
+if(!friend){try{s=localStorage.getItem("tree")||""}catch(e){s=""}}
+decode(s);$("shop").hidden=$("decor").hidden=friend;$("friend").hidden=!friend;
+$("title").textContent=friend?"Ёлка желаний друга":"Моя ёлка желаний";update()}
+for(let i=0;i<14;i++)$("lights").append(el("i"));
+CATS.forEach(n=>{const b=el("button",n);b.className="chip"+(n==cat?" on":"");b.onclick=()=>{cat=n;limit=12;[...$("cats").children].forEach(c=>c.classList.toggle("on",c==b));shop()};$("cats").append(b)});
+COL.forEach((c,i)=>{const b=el("button");b.className="dot"+(i?"":" on");b.style.background=c;b.setAttribute("aria-label","Цвет шарика "+(i+1));b.onclick=()=>{color=i;[...$("colors").children].forEach(d=>d.classList.toggle("on",d==b))};$("colors").append(b)});
+$("q").oninput=()=>{limit=12;shop()};
+$("more").onclick=()=>{limit+=12;shop()};
+$("tree").onclick=e=>{const r=e.target.getBoundingClientRect(),a=Math.round((e.clientX-r.left)*720/r.width),b=Math.round((e.clientY-r.top)*900/r.height);
+const hit=[...hits].reverse().find(h=>a>=h[0]&&a<=h[0]+h[2]&&b>=h[1]-20&&b<=h[1]+h[2]);
+if(hit){const l=el("a","Открыть сайт: "+hit[3]);l.className="btn";l.href=shopUrl(hit[3]);l.target="_blank";l.rel="noopener";$("go").replaceChildren(l);l.click();return}
+if(friend||balls.length>=60)return;
+if(b>90&&b<690&&Math.abs(a-360)<(b-60)*.45){balls.push([a,b,color]);update()}};
+$("auto").onclick=()=>{balls=[];for(let r=0;r<7;r++){const y=190+r*75,n=2+Math.ceil(r/1.5);for(let i=0;i<n;i++)balls.push([Math.round(360+(i-(n-1)/2)*(y-90)*.55/(n-1)*1.0),y+(i%2)*22,(r+i)%6])}update()};
+$("undo").onclick=()=>{balls.pop();update()};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(url());$("msg").textContent="Ссылка скопирована"}catch(e){$("link").select();$("msg").textContent="Выдели ссылку и скопируй её"}};
+$("own").onclick=()=>{history.replaceState(null,"",location.pathname+location.search);load()};
+addEventListener("hashchange",load);
+load();document.fonts&&document.fonts.ready.then(draw);
+(async()=>{const d=window.claude&&await claude.use("downloads");if(!d)return;$("png").hidden=false;
+$("png").onclick=()=>$("tree").toBlob(async b=>{try{await d.save({filename:"moya-elka.png",data:b});$("msg").textContent="Картинка сохранена. Загрузи её в TikTok как фото."}catch(e){$("msg").textContent="Картинка не сохранена. Нажми ещё раз или сделай скриншот."}})})();
+for(let i=0;i<35;i++){const f=el("span","❄");f.className="snow";f.setAttribute("aria-hidden","true");f.style.cssText=`left:${Math.random()*97}%;font-size:${8+Math.random()*14}px;animation-duration:${7+Math.random()*10}s;animation-delay:-${Math.random()*15}s`;document.body.append(f)}
+function tick(){const n=new Date(),m=Math.floor((new Date(n.getFullYear()+1,0,1)-n)/1000);
+$("timer").textContent=n.getMonth()==0&&n.getDate()<8?"🎉 С Новым годом!":`🎄 До Нового года: ${Math.floor(m/86400)} дн ${Math.floor(m/3600)%24} ч ${Math.floor(m/60)%60} мин ${m%60} сек`}
+tick();setInterval(tick,1000);
+</script></body></html>
